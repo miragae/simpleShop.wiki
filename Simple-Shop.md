@@ -20,26 +20,88 @@
 # Dokumentacja
 
 ## 1. Instrukcja instalacji
-1.1 Pobierz serwer Wildfly w wersji 15.0.0 final
+### 1.1 Pobierz serwer Wildfly w wersji 15.0.0 final
 * wypakuj serwer
 * dodaj użytkownika ```bin/add-user.bat```
 * uruchom serwer ```bin/standalone.bat```
 
-1.2 Pobierz MariaDB 10.3.11
+### 1.2 Pobierz MariaDB 10.3.11
 * zainstaluj i uruchom załączony skrypt ```script.sql```
 
-1.3 Pobierz sterownik MariaDB ```mariadb-java-client-2.3.0.jar```
+### 1.3 Pobierz sterownik MariaDB ```mariadb-java-client-2.3.0.jar```
 * przejdź pod adres ```localhost:9990```
 * wykonaj deployment sterownika
 
-1.4 Stwórz datasource w panelu sterowania Wildfly
+### 1.4 Stwórz datasource w panelu sterowania Wildfly
 * przejdź pod adres ```localhost:9990```
 * stwórz Non-XA Custom Datasource z nazwą JNDI ```java:/simpleShop/northwind```
 * wybierz sterownik MariaDB
 * wprowadź parametry połączenia ```jdbc:mysql://localhost:3306/northwind```
 
-1.5 Uruchom aplikację przy pomocy Maven
+### 1.5 Uruchom aplikację przy pomocy Maven
 * przejdź do lokalizacji folderu ```src```
 * wykonaj polecenie ```mvn wildfly:deploy```
 
-1.6 Przejdź pod adres ```localhost:8080/SimpleShop-1.0/```
+### 1.6 Przejdź pod adres ```localhost:8080/SimpleShop-1.0/```
+
+## 2. Funkcjonalności systemu
+
+### 2.1 Przeglądanie kategorii
+* na stronie głównej po lewej stronie widnieje menu kategorii produktów
+
+### 2.2 Przeglądanie produktów
+* po wyborze kategorii można przeglądać produkty
+
+### 2.3 Sprawdzanie klientów, którzy kupili dany produkt
+* po kliknięciu przycisku ```Show``` w kolumnie ```Customers```
+
+### 2.4 Sprawdzanie pracowników, którzy sprzedali dany produkt
+* po kliknięciu przycisku ```Show``` w kolumnie ```Employees```
+
+### 2.5 Sprawdzanie dostawców danego produktu
+* po kliknięciu przycisku ```Show``` w kolumnie ```Suppliers```
+
+### 2.6 Przeglądanie dostawców
+* po kliknięciu przycisku ```Show``` w kolumnie ```Suppliers``` naciśnij przycisk ```Show all``` na dole tabelki ```Suppliers```
+
+### 2.7 Sprawdzanie produktów danego dostawcy
+* po kliknięciu przycisku ```Show``` w kolumnie ```Products``` w tabeli ```Suppliers```
+
+### 2.8 Dodawanie produktów do koszyka
+* po kliknięciu przycisku ```Add to basket``` w kolumnie ```Buy```
+
+### 2.9 Dodawanie kolejnych produktów do koszyka
+* po kolejnym kliknięciu przycisku ```Add to basket```
+
+### 2.10 Przeglądanie koszyka
+* po kliknięciu przycisku ```Show basket``` w lewym górnym rogu
+
+### 2.11 Modyfikacja ilości zamówionych produktów
+* po kliknięciu przycisku ```-``` lub ```+``` w kolumnie ```Count```
+
+### 2.12 Przejście do finalizacji zamówienia
+* po kliknięciu przycisku ```Complete order``` w oknie koszyka
+
+### 2.13 Stworzenie nowego klienta
+* po kliknięciu przycisku ```New``` w panelu ```Customer```
+
+### 2.14 Wyszukanie istniejącego klienta
+* po wpisaniu zapytania w pole ```Search``` w panelu ```Customers``` (wyszukiwarka sprawdza jednocześnie pola ```companyName```, ```contactName``` oraz ```country```)
+
+### 2.15 Wyszukanie istniejącego pracownika
+* po wpisaniu zapytania w pole ```Search``` w panelu ```Employees``` (wyszukiwarka sprawdza jednocześnie pola ```firstName```, ```lastName``` oraz ```country```)
+
+### 2.16 Wypełnienie danych zamówienia
+* w panelu ```Order```
+
+### 2.17 Przeglądanie zamawianych produktów
+* w tabeli ```Ordered products```
+
+### 2.18 Stworzenie zamówienia z aktualizacją danych/stworzeniem klienta
+* po kliknięciu przycisku ```Order products``` poniżej tabeli ```Ordered products```
+
+### 2.19 Przeglądanie historii zamówień
+* po kliknięciu przycisku ```Show orders``` w prawym górnym rogu na stronie głównej
+
+### 2.20 Usuwanie zamówień
+* po kliknięciu przycisku ```Delete``` w wierszu usuwanego zamówienia
