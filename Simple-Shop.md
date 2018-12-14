@@ -115,7 +115,7 @@
 
 ### Konfiguracja połączenia z bazą
 
-Do połączenia z bazą danych Java używa interfejsu JDBC (Java DataBase Connectivity). Aby połączyć się z konkretną bazą danych potrzebny jest nam sterownik (```mariadb-java-client-2.3.0.jar```). Sterownik ten wgrywamy na serwer, aby potem stworzyć połączenie (```datasource```), które zapewnimy aplikacji umieszczonej na serwerze.
+Do połączenia z bazą danych Java używa interfejsu JDBC (Java DataBase Connectivity). Aby połączyć się z konkretną bazą danych potrzebny jest nam sterownik (w naszym przypadku ```mariadb-java-client-2.3.0.jar```). Sterownik ten wgrywamy na serwer, aby potem stworzyć połączenie (```datasource```), które zapewnimy aplikacji umieszczonej na serwerze.
 
 Aby skonfigurować połączenie po stronie aplikacji, musimy przygotować plik ```persistence.xml```. Jego strukturę opisuje standard **Java Persistence API**
 
@@ -133,6 +133,89 @@ Aby skonfigurować połączenie po stronie aplikacji, musimy przygotować plik `
 ```
 
 W tagu `provider` podajemy provider jednej z implementacji specyfikacji JPA. 
+
 W `jta-data-source` podajemy połączenie, jakie utworzymy na serwerze aplikacyjnym.
+
 W `properties` możemy zdefiniować m.in. wyświetlania generowanych przez Hibernate zapytań, sposób walidacji schematu bazy danych oraz odpowiedni dla używanego DBMS dialekt.
 
+### Mapowanie encji
+
+Po skonfigurowaniu połączenia z bazą, możemy przystąpić do mapowania. Jako przykładem posłużę się tabelą **orders**
+
+```SQL
+CREATE TABLE IF NOT EXISTS `orders` (
+  `OrderID` int(11) NOT NULL auto_increment,
+  `CustomerID` varchar(5) default NULL,
+  `EmployeeID` int(11) default NULL,
+  `OrderDate` date default NULL,
+  `RequiredDate` date default NULL,
+  `ShippedDate` date default NULL,
+  `ShipVia` int(11) default NULL,
+  `Freight` float(1,0) default '0',
+  `ShipName` varchar(40) default NULL,
+  `ShipAddress` varchar(60) default NULL,
+  `ShipCity` varchar(15) default NULL,
+  `ShipRegion` varchar(15) default NULL,
+  `ShipPostalCode` varchar(10) default NULL,
+  `ShipCountry` varchar(15) default NULL,
+  PRIMARY KEY  (`OrderID`)
+) ENGINE=MyISAM  DEFAULT CHARSET=latin1 AUTO_INCREMENT=11078 ;
+```
+
+Tworzymy klasę, która będzie odpowiadała tej encji. Adnotacje, które będziemy dodawać pochodzą z pakietu `javax.persistence.*`
+
+```Java
+    @Entity
+    @Table(name = "orders")
+    public class Order implements Serializable {
+    ...
+```
+
+Dodajemy adnotację `@Entity`, aby wskazać klasy mapowane na encje. Hibernate domyślnie szukałby tabeli **order**, dlatego podajemy mu poprawną nazwę w adnotacji `@Table`. Gdyby utworzona klasa miałaby nazwę `Orders`, adnotacja `@Table` nie byłaby potrzebna.
+
+Następnie dodajemy pola odpowiadające kolumnom w bazie danych. Adnotacje dla pól można podawać zarówno przy deklaracji, jak i przy metodach `get`. Dla skrócenia kodu zamieszczę je przy polach.
+
+```Java
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "OrderID")
+    private int id;
+
+    @ManyToOne
+    @JoinColumn(name = "CustomerID")
+    private Customer customer;
+
+    @ManyToOne
+    @JoinColumn(name = "EmployeeID")
+    private Employee employee;
+
+    private Date orderDate;
+    private Date requiredDate;
+    private Date shippedDate;
+
+    @ManyToOne
+    @JoinColumn(name = "ShipVia")
+    private Shipper shipVia;
+
+    @Column(precision=1, scale=0)
+    private Float freight;
+    private String shipName;
+    ...
+```
+
+Dla każdej mapowanej encji musimy przypisać jedno z pól jako **klucz główny**. Służy do tego adnotacja `@Id`. Widzimy, że tabela używa sekwencji ```AUTO_INCREMENT``` do śledzenia ostatnio przypisanego klucza. Przypisujemy więc dla tego pola wartość generowaną na podstawie tejże sekwencji `@GeneratedValue(strategy = GenerationType.IDENTITY)`. Dostępne są też inne strategie generowania kluczy.
+
+Ponownie musimy wskazać poprawną nazwę, tym razem kolumny. Wpisujemy w adnotacji `@Column(name = "OrderID")` aby zapewnić mapowanie pola `id` na kolumnę `OrderID`.
+
+Tabela **orders** przechowuje w kolumnach `CustomerID`, `EmployeeID` oraz `ShipVia` klucze obce dla relacji wiele-do-jeden. Hibernate rozpoznaje tą relację po wskazaniu adnotacją typu relacji (`@ManyToOne`) oraz kolumny klucza obcego (`@JoinColumn(name = "CustomerID")`).
+
+W przypadku kolumny `freight` definiujemy precyzję zapisywanej wartości. `@Column(precision=1, scale=0)`
+
+#### Pola nie mapowane
+Jeśli chcemy dodać pole lub getter do klasy encji, które nie powinno być mapowane na kolumnę, wystarczy, że użyjemy adnotacji `@Transient`
+
+```Java
+    @Transient
+    public String getDisplayName() {
+    ...
+```
