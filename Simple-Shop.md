@@ -303,3 +303,63 @@ public abstract class OrderDetails_ {
 	public static volatile SingularAttribute<OrderDetails, Float> discount;
 }
 ```
+
+### Zapis do bazy
+
+Jako, że `EntityManager` sam zarządza transakcjami, do tworzenia i aktualizacji encji wystarczy wywołanie odpowiednich jego metod.
+
+#### Zapis nowego obiektu
+```Java
+    public void save(T item) {
+        em.persist(item);
+    }
+```
+Logi serwera pokażą następujące zapytanie
+```
+     insert
+     into
+         orders
+         (CustomerID, EmployeeID, freight, orderDate, requiredDate, shipAddress, shipCity, shipCountry, shipName, shipPostalCode, shipRegion, ShipVia, shippedDate)
+     values
+         (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+```
+
+#### Aktualizacja pobranego obiektu z bazy
+```Java
+    public void update(T item) {
+        em.merge(item);
+    }
+```
+pokaże
+```
+     update
+         customers
+     set
+         address=?,
+         city=?,
+         companyName=?,
+         contactName=?,
+         contactTitle=?,
+         country=?,
+         fax=?,
+         phone=?,
+         postalCode=?,
+         region=?
+     where
+         CustomerID=?
+```
+
+#### Usunięcie pobranego obiektu z bazy
+```Java
+    public void remove(T item) {
+        em.remove(item);
+    }
+```
+odpowiednio
+```
+    delete
+    from
+        orders
+    where
+        OrderID=?
+```
