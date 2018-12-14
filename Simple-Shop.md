@@ -219,3 +219,87 @@ Jeśli chcemy dodać pole lub getter do klasy encji, które nie powinno być map
     public String getDisplayName() {
     ...
 ```
+
+### Zapytania i operacje na bazie danych
+
+Do tworzenia zapytań wykorzystujemy obiektowe podejście, jakie zapewnia nam **Criteria API**. Jest to szczególnie przydatne, gdy strukturę zapytań znamy dopiero w trakcie działania programu.
+
+Za pierwszy przykład weźmiemy proste wyszukiwanie po `id`.
+```Java    
+    @PersistenceContext
+    private EntityManager em;
+
+    public T find(int id) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<T> query = cb.createQuery(getEntityClass());
+        Root<T> from = query.from(getEntityClass());
+        query.select(from);
+        query.where(cb.equal(from.get("id"), id));
+        return em.createQuery(query).getSingleResult();
+    }
+```
+
+Do klasy wstrzykujemy `EntityManager` - instancję zarządzającą klasami encji i warstwą persystencji w Hibernate. Następnie tworzymy `CriteriaBuilder`, który pozwoli nam tworzyć dowolne zapytania.
+
+Przy pomocy buildera tworzymy obiekt zapytania, podając jako parametr klasę encji.
+
+Tworząc `Root<T> from` definiujemy tabelę, z której "zaczynamy" zapytanie. Wybieramy ją jako tabelę odpytywaną `query.select(from);`
+
+W metodzie `CriteriaQuery::where` podajemy warunek. `CriteriaBuilder::equal` zapewnia równość wartości kolumny `from.get("id")` z podanym parametrem `id`.
+
+Następnie tworzymy zapytanie w EntityManagerze `em.createQuery(query)` i otrzymujemy wynik `.getSingleResult();`.
+
+### Łączenie tabel
+
+Jako trudniejszy przykład weźmy wyciągnięcie wszystkich pracowników, którzy zakupili dany produkt.
+
+```Java
+    public List<Employee> getAllEmployeesForProduct(Product product) {
+        CriteriaBuilder cb = getEntityManager().getCriteriaBuilder();
+        CriteriaQuery<Employee> query = cb.createQuery(Employee.class);
+        Root<OrderDetails> from = query.from(OrderDetails.class);
+        Join<OrderDetails, Order> orderJoin = from.join(OrderDetails_.order);
+        Join<Order, Employee> employeeJoin = orderJoin.join(Order_.employee);
+        query.where(cb.equal(from.get(OrderDetails_.product), product));
+        query.distinct(true);
+        query.orderBy(cb.asc(employeeJoin.get(Employee_.id)));
+        query.select(employeeJoin);
+        return getEntityManager().createQuery(query).getResultList();
+    }
+```
+
+Zaczynamy od tabeli **order_details**. 
+```Java
+        Root<OrderDetails> from = query.from(OrderDetails.class);
+```
+
+Tworzymy po kolei joiny między **order_details**, a **orders**
+```Java
+        Join<OrderDetails, Order> orderJoin = from.join(OrderDetails_.order);
+```
+następnie między **orders**, a **employees**
+```Java
+        Join<Order, Employee> employeeJoin = orderJoin.join(Order_.employee);
+```
+Teraz możemy podać jako warunek zgodność pola `product` w `OrderDetails` z podanym produktem,
+```Java
+        query.where(cb.equal(from.get(OrderDetails_.product), product));
+```
+uzupełnić zapytanie o wyodrębnianie `query.distinct` i sortowanie `query.orderBy` i otrzymać wyniki.
+```Java
+        return getEntityManager().createQuery(query).getResultList();
+```
+
+Warto zwrócić uwagę, że zamiast podawać nazwę pola jako String, możemy odwołać się do wygenerowanych przez Hibernate klas, zawierających definicje kolumn. Poniżej przykład takiej klasy:
+```Java
+@Generated(value = "org.hibernate.jpamodelgen.JPAMetaModelEntityProcessor")
+@StaticMetamodel(OrderDetails.class)
+public abstract class OrderDetails_ {
+	public static volatile SingularAttribute<OrderDetails, Integer> id;
+	public static volatile SingularAttribute<OrderDetails, Order> order;
+	public static volatile SingularAttribute<OrderDetails, Product> product;
+	public static volatile SingularAttribute<OrderDetails, Float> unitPrice;
+	public static volatile SingularAttribute<OrderDetails, Short> quantity;
+	public static volatile SingularAttribute<OrderDetails, Float> discount;
+}
+```
