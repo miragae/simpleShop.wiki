@@ -44,6 +44,9 @@
 
 ### 1.6 Przejdź pod adres ```localhost:8080/SimpleShop-1.0/```
 
+
+***
+
 ## 2. Funkcjonalności systemu
 
 ### 2.1 Przeglądanie kategorii
@@ -105,3 +108,31 @@
 
 ### 2.20 Usuwanie zamówień
 * po kliknięciu przycisku ```Delete``` w wierszu usuwanego zamówienia
+
+***
+
+## 3. Prezentacja technologii
+
+### Konfiguracja połączenia z bazą
+
+Do połączenia z bazą danych Java używa interfejsu JDBC (Java DataBase Connectivity). Aby połączyć się z konkretną bazą danych potrzebny jest nam sterownik (```mariadb-java-client-2.3.0.jar```). Sterownik ten wgrywamy na serwer, aby potem stworzyć połączenie (```datasource```), które zapewnimy aplikacji umieszczonej na serwerze.
+
+Aby skonfigurować połączenie po stronie aplikacji, musimy przygotować plik ```persistence.xml```. Jego strukturę opisuje standard **Java Persistence API**
+
+```xml
+<persistence-unit name="simpleShop" transaction-type="JTA">
+    <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+    <jta-data-source>java:/simpleShop/northwind</jta-data-source>
+    <properties>
+        <property name="hibernate.show_sql" value="true"/>
+        <property name="hibernate.format_sql" value="true"/>
+        <property name="hibernate.hbm2ddl.auto" value="validate"/>
+        <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
+    </properties>
+</persistence-unit>
+```
+
+W tagu `provider` podajemy provider jednej z implementacji specyfikacji JPA. 
+W `jta-data-source` podajemy połączenie, jakie utworzymy na serwerze aplikacyjnym.
+W `properties` możemy zdefiniować m.in. wyświetlania generowanych przez Hibernate zapytań, sposób walidacji schematu bazy danych oraz odpowiedni dla używanego DBMS dialekt.
+
