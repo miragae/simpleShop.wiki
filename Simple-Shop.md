@@ -17,6 +17,10 @@
 **Prezentacja na temat technologii:**
 [link do prezentacji](https://docs.google.com/presentation/d/1q4p6vsP4C8_P630oe3euXuAMnvXSfgYUok4Ufpyp4LE)
 
+**Link do maszyny wirtualnej z projektem:**
+[link do maszyny](https://drive.google.com/drive/folders/1FmC16aiIkWxXfL4vzTJDzmmXqXaM8i56)
+(po uruchomieniu automatycznie uruchamia serwer i przeglądarkę na stronie aplikacji)
+
 # Dokumentacja
 
 ## 1. Instrukcja instalacji
